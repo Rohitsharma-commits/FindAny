@@ -9,7 +9,7 @@ function normalizePlace(p) {
   return { provider: 'google_places', id: p.place_id, name: p.name, description: p.formatted_address || p.vicinity || '', categories: p.types || [], address: p.formatted_address || (p.vicinity || ''), phone: p.formatted_phone_number || p.formatted_phone_number || '', website: p.website || '', photos: (p.photos || []).map(ph => ph.photo_reference ? `photo_ref:${ph.photo_reference}` : undefined).filter(Boolean), rating: p.rating, user_ratings_total: p.user_ratings_total, price_level: p.price_level, location: loc };
 }
 async function nearbySearch({ latitude, longitude, radiusMeters = 20000, type, keyword, limit = 20 }) {
-  const params = { key: 'abc', location: `${latitude},${longitude}`, radius: Math.min(radiusMeters, 40000), keyword, type };
+  const params = { key: process.env.GOOGLE_PLACES_API_KEY, location: `${latitude},${longitude}`, radius: Math.min(radiusMeters, 40000), keyword, type };
   const qs = Object.entries(params).filter(([_, v]) => v !== undefined).map(([k,v]) => `${k}=${encodeURIComponent(v)}`).join('&');
   const url = `${PLACES_BASE}/nearbysearch/json?${qs}`;
   const res = await axios.get(url);
@@ -17,7 +17,7 @@ async function nearbySearch({ latitude, longitude, radiusMeters = 20000, type, k
   return results.map(normalizePlace);
 }
 async function textSearch({ query, limit = 20 }) {
-  const params = { key: 'abc', query };
+  const params = { key: process.env.GOOGLE_PLACES_API_KEY, query };
   const qs = Object.entries(params).map(([k,v]) => `${k}=${encodeURIComponent(v)}`).join('&');
   const url = `${PLACES_BASE}/textsearch/json?${qs}`;
   const res = await axios.get(url);
@@ -26,6 +26,6 @@ async function textSearch({ query, limit = 20 }) {
 }
 function photoUrl(photo_reference, maxwidth = 800) {
   if (!photo_reference) return null;
-  return `${PLACES_BASE}/photo?maxwidth=${maxwidth}&photoreference=${photo_reference}&key=abc`;
+  return `${PLACES_BASE}/photo?maxwidth=${maxwidth}&photoreference=${photo_reference}&key=${process.env.GOOGLE_PLACES_API_KEY}`;
 }
 module.exports = { nearbySearch, textSearch, buildGoogleParams, photoUrl };
